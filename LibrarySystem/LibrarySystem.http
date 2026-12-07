@@ -1,0 +1,116 @@
+@host = http://localhost:5001
+@token = PUT_YOUR_TOKEN_HERE
+
+### 1) Register
+POST {{host}}/api/Account/register
+Content-Type: application/json
+
+{
+  "fullName": "Hend Mohamed",
+  "email": "hend@example.com",
+  "password": "Passw0rd!"
+}
+
+### 2) Login - خدي الـ token من الرد وحطيه في @token فوق
+POST {{host}}/api/Account/login
+Content-Type: application/json
+
+{
+  "email": "hend@example.com",
+  "password": "Passw0rd!"
+}
+
+### 3) Authors - pagination + search
+GET {{host}}/api/authors?pageNumber=1&pageSize=5&searchTerm=Mahfouz
+Authorization: Bearer {{token}}
+
+### 4) Author by id
+GET {{host}}/api/authors/1
+Authorization: Bearer {{token}}
+
+### 5) Create author
+POST {{host}}/api/authors
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Yusuf Idris",
+  "birthDate": "1927-05-19"
+}
+
+### 6) Books - pagination + search
+GET {{host}}/api/books?pageNumber=1&pageSize=10&searchTerm=Palace
+Authorization: Bearer {{token}}
+
+### 7) Create book
+POST {{host}}/api/books
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "title": "The Yacoubian Building",
+  "isbn": "978-9774248627",
+  "authorId": 1
+}
+
+### 8) Update book
+PUT {{host}}/api/books/4
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "id": 4,
+  "title": "The Yacoubian Building (New Edition)",
+  "isbn": "978-9774248627",
+  "authorId": 1
+}
+
+### 9) Borrowers
+GET {{host}}/api/borrowers?pageNumber=1&pageSize=10
+Authorization: Bearer {{token}}
+
+### 10) Create borrower
+POST {{host}}/api/borrowers
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Mostafa Nabil",
+  "membershipDate": "2026-02-01"
+}
+
+### 11) Loans - pagination + search
+GET {{host}}/api/loans?pageNumber=1&pageSize=10&searchTerm=Palace
+Authorization: Bearer {{token}}
+
+### 12) Loan by composite key (نفس الراوت القديم)
+GET {{host}}/api/loans/1/1/2026-09-01
+Authorization: Bearer {{token}}
+
+### 13) Create loan
+POST {{host}}/api/loans
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "bookId": 3,
+  "borrowerId": 3,
+  "loanDate": "2026-12-01"
+}
+
+### 14) Return a book (update loan)
+PUT {{host}}/api/loans/2
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "returnDate": "2026-12-10"
+}
+
+### 15) Delete author who has books (بيرفض)
+DELETE {{host}}/api/authors/1
+Authorization: Bearer {{token}}
+
+### 16) Delete loan (soft delete)
+DELETE {{host}}/api/loans/3
+Authorization: Bearer {{token}}

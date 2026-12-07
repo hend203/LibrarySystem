@@ -1,0 +1,32 @@
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Filters;
+using LibrarySystem.Errors;
+
+namespace LibrarySystem.Filters
+{
+    // بيمسك أي exception جوه الـ MVC pipeline ويرجّع ProblemDetails موحّد
+    public class ExceptionHandlingFilter(ILogger<ExceptionHandlingFilter> logger, IHostEnvironment environment) : IExceptionFilter
+    {
+        public void OnException(ExceptionContext context)
+        {
+            if (context.ExceptionHandled)
+                return;
+
+            logger.LogError(context.Exception,
+                "Unhandled exception in MVC action {ActionName} for request {TraceId}",
+                context.ActionDescriptor.DisplayName,
+                context.HttpContext.TraceIdentifier);
+
+            var problem = ExceptionProblemDetailsFactory.Create(context.Exception, context.HttpContext, environment);
+
+            var result = new ObjectResult(problem)
+            {
+                StatusCode = StatusCodes.Status500InternalServerError
+            };
+            result.ContentTypes.Add("application/problem+json");
+
+            context.Result = result;
+            context.ExceptionHandled = true;
+        }
+    }
+}
